@@ -26,6 +26,7 @@ func main() {
 		CatalogBase:  cfg.CATALOG_SERVICE_URL,
 		IdentityBase: cfg.IDENTITY_SERVICE_URL,
 		CartBase:     cfg.CART_SERVICE_URL,
+		OrderBase:    cfg.ORDER_SERVICE_URL,
 		Client:       client,
 	}
 
@@ -78,14 +79,18 @@ func main() {
 	mux.Handle("/cart", requireAuth(http.HandlerFunc(h.ProxyCart)))
 	mux.Handle("/cart/", requireAuth(http.HandlerFunc(h.ProxyCart)))
 
+	// Orders: per-user, always protected. X-User-Id is the order owner key.
+	mux.Handle("/orders", requireAuth(http.HandlerFunc(h.ProxyOrder)))
+	mux.Handle("/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
+
 	// /identity/ready does not exist upstream; rewrite to identity's /ready.
 	mux.HandleFunc("/identity/ready", func(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path = "/ready"
 		h.ProxyIdentity(w, r)
 	})
 
-	log.Printf("gateway listening on :%s  catalog=%s  identity=%s",
-		cfg.PORT, cfg.CATALOG_SERVICE_URL, cfg.IDENTITY_SERVICE_URL)
+	log.Printf("gateway listening on :%s  catalog=%s  identity=%s  cart=%s  order=%s",
+		cfg.PORT, cfg.CATALOG_SERVICE_URL, cfg.IDENTITY_SERVICE_URL, cfg.CART_SERVICE_URL, cfg.ORDER_SERVICE_URL)
 
 	if err := http.ListenAndServe(":"+cfg.PORT, requestID(mux)); err != nil {
 		log.Fatal("server is down ", err)

@@ -12,6 +12,7 @@ type Config struct {
 	CATALOG_SERVICE_URL  string
 	IDENTITY_SERVICE_URL string
 	CART_SERVICE_URL     string
+	ORDER_SERVICE_URL    string
 	ENV                  string
 	JWT_PUBLIC_KEY       string
 	JWT_ISSUER           string
@@ -28,6 +29,7 @@ func Load() (*Config, error) {
 		CATALOG_SERVICE_URL:  getEnv("CATALOG_SERVICE_URL", ""),
 		IDENTITY_SERVICE_URL: getEnv("IDENTITY_SERVICE_URL", ""),
 		CART_SERVICE_URL:     getEnv("CART_SERVICE_URL", ""),
+		ORDER_SERVICE_URL:    getEnv("ORDER_SERVICE_URL", ""),
 		ENV:                  getEnv("ENV", "development"),
 		JWT_PUBLIC_KEY:       getEnv("JWT_PUBLIC_KEY", ""),
 		JWT_ISSUER:           getEnv("JWT_ISSUER", ""),
@@ -43,6 +45,9 @@ func Load() (*Config, error) {
 	}
 	if cfg.CART_SERVICE_URL == "" {
 		return nil, fmt.Errorf("CART_SERVICE_URL is required")
+	}
+	if cfg.ORDER_SERVICE_URL == "" {
+		return nil, fmt.Errorf("ORDER_SERVICE_URL is required")
 	}
 	if cfg.JWT_PUBLIC_KEY == "" {
 		return nil, fmt.Errorf("JWT_PUBLIC_KEY is required")
