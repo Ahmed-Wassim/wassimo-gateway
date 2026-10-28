@@ -56,6 +56,7 @@ func main() {
 	// Catalog operator writes (public for now; operator auth is a later slice).
 	mux.HandleFunc("/categories/", h.Proxy)
 	mux.HandleFunc("/items/", h.Proxy)
+	mux.HandleFunc("/rates", h.ProxyOrder)
 
 	mux.HandleFunc("/auth/register", h.ProxyIdentity)
 	mux.HandleFunc("/auth/login", h.ProxyIdentity)
