@@ -7,8 +7,6 @@ import (
 	"github.com/ahmed-wassim/wassimo-gateway/internal/helpers"
 )
 
-// Handler holds the upstream base URLs and the shared HTTP client.
-// New service = new *Base field + routes in main.go.
 type Handler struct {
 	CatalogBase  string
 	IdentityBase string
@@ -17,7 +15,6 @@ type Handler struct {
 	Client       *http.Client
 }
 
-// Keep-path proxy: upstream URL is base + path, so main.go owns routing.
 func (h *Handler) Proxy(w http.ResponseWriter, r *http.Request) {
 	h.proxyTo(w, r, h.CatalogBase, false)
 }
@@ -49,9 +46,6 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 	if ct := r.Header.Get("Content-Type"); ct != "" {
 		req.Header.Set("Content-Type", ct)
 	}
-
-	// Identity authenticates the Bearer itself; stripping it would 401 every
-	// protected call. Accept survives so errors come back JSON, not HTML.
 	if auth := r.Header.Get("Authorization"); auth != "" {
 		req.Header.Set("Authorization", auth)
 	}
@@ -59,10 +53,6 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 	if accept := r.Header.Get("Accept"); accept != "" {
 		req.Header.Set("Accept", accept)
 	}
-
-	// Downstream owner headers — cart ONLY. RequireAuth already stripped any
-	// client-sent values and Set verified ones, so forwarding here is safe.
-	// Identity and catalog never receive these (their routes pass false).
 	if forwardUser {
 		for _, k := range []string{"X-User-Id", "X-User-Roles", "X-User-Permissions"} {
 			if v := r.Header.Get(k); v != "" {

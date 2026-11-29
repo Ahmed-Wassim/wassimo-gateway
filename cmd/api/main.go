@@ -19,7 +19,6 @@ func main() {
 		log.Fatalf("config: %v", err)
 	}
 
-	// One shared client with a 5s proxy timeout; auth is local JWT verification.
 	client := &http.Client{Timeout: 5 * time.Second}
 
 	h := &handlers.Handler{
@@ -53,7 +52,6 @@ func main() {
 	mux.HandleFunc("/restaurants", h.Proxy)
 	mux.HandleFunc("/restaurants/", h.Proxy)
 	mux.HandleFunc("/branches/", h.Proxy)
-	// Catalog operator writes (public for now; operator auth is a later slice).
 	mux.HandleFunc("/categories/", h.Proxy)
 	mux.HandleFunc("/items/", h.Proxy)
 	mux.HandleFunc("/rates", h.ProxyOrder)
@@ -62,7 +60,6 @@ func main() {
 	mux.HandleFunc("/auth/login", h.ProxyIdentity)
 	mux.HandleFunc("/auth/refresh", h.ProxyIdentity)
 
-	// Protected auth, wrapped per-route so public browsing survives identity outages.
 	mux.Handle("/auth/me", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/auth/logout", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/auth/logout-all", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
@@ -70,21 +67,17 @@ func main() {
 	mux.Handle("/auth/tokens/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/auth/password/change", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 
-	// Admin surfaces: identity enforces permissions, gateway only identifies the caller.
 	mux.Handle("/users", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/users/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/roles", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/permissions", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 
-	// Cart: per-user, always protected. X-User-Id is the cart owner key.
 	mux.Handle("/cart", requireAuth(http.HandlerFunc(h.ProxyCart)))
 	mux.Handle("/cart/", requireAuth(http.HandlerFunc(h.ProxyCart)))
 
-	// Orders: per-user, always protected. X-User-Id is the order owner key.
 	mux.Handle("/orders", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 	mux.Handle("/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 
-	// /identity/ready does not exist upstream; rewrite to identity's /ready.
 	mux.HandleFunc("/identity/ready", func(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path = "/ready"
 		h.ProxyIdentity(w, r)
