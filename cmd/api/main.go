@@ -56,21 +56,21 @@ func main() {
 	mux.HandleFunc("/items/", h.Proxy)
 	mux.HandleFunc("/rates", h.ProxyOrder)
 
-	mux.HandleFunc("/auth/register", h.ProxyIdentity)
-	mux.HandleFunc("/auth/login", h.ProxyIdentity)
-	mux.HandleFunc("/auth/refresh", h.ProxyIdentity)
+	mux.HandleFunc("/v1/auth/register", h.ProxyIdentity)
+	mux.HandleFunc("/v1/auth/login", h.ProxyIdentity)
+	mux.HandleFunc("/v1/auth/refresh", h.ProxyIdentity)
 
-	mux.Handle("/auth/me", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/auth/logout", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/auth/logout-all", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/auth/tokens", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/auth/tokens/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/auth/password/change", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/auth/me", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/auth/logout", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/auth/logout-all", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/auth/tokens", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/auth/tokens/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/auth/password/change", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 
-	mux.Handle("/users", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/users/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/roles", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
-	mux.Handle("/permissions", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/users", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/users/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/roles", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/permissions", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 
 	mux.Handle("/cart", requireAuth(http.HandlerFunc(h.ProxyCart)))
 	mux.Handle("/cart/", requireAuth(http.HandlerFunc(h.ProxyCart)))
@@ -79,7 +79,7 @@ func main() {
 	mux.Handle("/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 
 	mux.HandleFunc("/identity/ready", func(w http.ResponseWriter, r *http.Request) {
-		r.URL.Path = "/ready"
+		r.URL.Path = "/v1/ready"
 		h.ProxyIdentity(w, r)
 	})
 
