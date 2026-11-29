@@ -39,7 +39,7 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 
 	req, err := http.NewRequestWithContext(r.Context(), r.Method, url, r.Body)
 	if err != nil {
-		http.Error(w, `{"error":"internal"}`, http.StatusInternalServerError)
+		writeJSON(w, http.StatusInternalServerError, `{"error":"internal"}`)
 		return
 	}
 
@@ -67,7 +67,7 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 
 	resp, err := h.Client.Do(req)
 	if err != nil {
-		http.Error(w, `{"error":"upstream unavailable"}`, http.StatusBadGateway)
+		writeJSON(w, http.StatusBadGateway, `{"error":"upstream unavailable"}`)
 		return
 	}
 	defer resp.Body.Close()
