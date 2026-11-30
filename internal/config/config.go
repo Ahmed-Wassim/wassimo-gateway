@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -58,6 +59,11 @@ func Load() (*Config, error) {
 	if cfg.JWT_AUDIENCE == "" {
 		return nil, fmt.Errorf("JWT_AUDIENCE is required")
 	}
+	audiences := strings.Split(cfg.JWT_AUDIENCE, ",")
+	for i, audience := range audiences {
+		audiences[i] = strings.TrimSpace(audience)
+	}
+	cfg.JWT_AUDIENCE = strings.Join(audiences, ",")
 	return cfg, nil
 }
 

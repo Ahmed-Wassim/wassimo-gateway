@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -15,13 +16,16 @@ func LoadPublicKey(encoded string) (ed25519.PublicKey, error) {
 	if err != nil {
 		return nil, fmt.Errorf("decode public key: %w", err)
 	}
+	if len(raw) != ed25519.PublicKeySize {
+		return nil, fmt.Errorf("invalid Ed25519 public key length: got %d bytes, want %d", len(raw), ed25519.PublicKeySize)
+	}
 
 	return ed25519.PublicKey(raw), nil
 }
 
 func Bearer(token string) (string, error) {
 	if !strings.HasPrefix(token, "Bearer ") {
-		return "", fmt.Errorf("invalid bearer token: %s", token)
+		return "", fmt.Errorf("invalid bearer token")
 	}
 	return strings.TrimPrefix(token, "Bearer "), nil
 }
@@ -29,7 +33,7 @@ func Bearer(token string) (string, error) {
 func Split(token string) (headerB64, payloadB64, signingInput string, signature []byte, err error) {
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
-		return "", "", "", nil, fmt.Errorf("invalid token: %s", token)
+		return "", "", "", nil, fmt.Errorf("invalid token format")
 	}
 
 	sig, err := base64.RawURLEncoding.DecodeString(parts[2])
@@ -55,7 +59,7 @@ func CheckHeader(headerB64, wantKid string) error {
 	if h.Alg != "EdDSA" {
 		return fmt.Errorf("unexpected alg %q", h.Alg)
 	}
-	if wantKid != "" && h.Kid != wantKid {
+	if h.Kid == "" || (wantKid != "" && h.Kid != wantKid) {
 		return fmt.Errorf("unexpected kid %q", h.Kid)
 	}
 	return nil
@@ -70,6 +74,10 @@ func VerifySignature(pub ed25519.PublicKey, signingInput string, signature []byt
 
 type Claims struct {
 	Sub         string   `json:"sub"`
+	Sid         string   `json:"sid"`
+	Jti         string   `json:"jti"`
+	Iat         int64    `json:"iat"`
+	Nbf         int64    `json:"nbf"`
 	Device      string   `json:"device"`
 	Roles       []string `json:"roles"`
 	Permissions []string `json:"permissions"`
@@ -77,7 +85,7 @@ type Claims struct {
 	Iss         string   `json:"iss"`
 }
 
-func DecodeClaims(payloadB64, wantIss string, wantAud []string, leeway time.Duration) (Claims, error) {
+func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
 	var c Claims
 	raw, err := base64.RawURLEncoding.DecodeString(payloadB64)
 	if err != nil {
@@ -90,19 +98,27 @@ func DecodeClaims(payloadB64, wantIss string, wantAud []string, leeway time.Dura
 	if err := json.Unmarshal(raw, &wire); err != nil {
 		return c, fmt.Errorf("parse payload: %w", err)
 	}
-	if time.Now().Add(leeway).Unix() > wire.Exp {
+	if wire.Sub == "" || !isPositiveUserID(wire.Sub) || wire.Sid == "" || wire.Jti == "" || wire.Iat <= 0 || wire.Nbf <= 0 || wire.Exp <= 0 {
+		return c, fmt.Errorf("missing or invalid required claims")
+	}
+	now := time.Now()
+	validAt := now.Add(cfg.Leeway).Unix()
+	if validAt < wire.Iat || validAt < wire.Nbf {
+		return c, fmt.Errorf("token is not yet valid")
+	}
+	if now.Add(-cfg.Leeway).Unix() >= wire.Exp {
 		return c, fmt.Errorf("token expired")
 	}
-	if wire.Iss != wantIss {
+	if wire.Iss != cfg.Issuer {
 		return c, fmt.Errorf("wrong issuer")
 	}
 	audOK := false
 	switch a := wire.Aud.(type) {
 	case string:
-		audOK = slices.Contains(wantAud, a)
+		audOK = slices.Contains(cfg.Audience, a)
 	case []any:
 		for _, v := range a {
-			if s, ok := v.(string); ok && slices.Contains(wantAud, s) {
+			if s, ok := v.(string); ok && slices.Contains(cfg.Audience, s) {
 				audOK = true
 				break
 			}
@@ -121,6 +137,19 @@ type VerifierConfig struct {
 	Leeway   time.Duration
 }
 
+func isPositiveUserID(subject string) bool {
+	if subject == "" {
+		return false
+	}
+	for _, character := range subject {
+		if character < '0' || character > '9' {
+			return false
+		}
+	}
+	userID, err := strconv.ParseInt(subject, 10, 64)
+	return err == nil && userID > 0
+}
+
 func VerifyToken(pub ed25519.PublicKey, cfg VerifierConfig, token string) (Claims, error) {
 	var c Claims
 	h64, p64, input, sig, err := Split(token)
@@ -133,5 +162,5 @@ func VerifyToken(pub ed25519.PublicKey, cfg VerifierConfig, token string) (Claim
 	if err := VerifySignature(pub, input, sig); err != nil {
 		return c, err
 	}
-	return DecodeClaims(p64, cfg.Issuer, cfg.Audience, cfg.Leeway)
+	return DecodeClaims(p64, cfg)
 }
