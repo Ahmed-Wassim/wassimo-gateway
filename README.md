@@ -21,7 +21,8 @@ Required: `PORT`, `CATALOG_SERVICE_URL`, `IDENTITY_SERVICE_URL`, `CART_SERVICE_U
 ## Behavior
 
 - Keep-path proxy to upstream services.
-- Identity routes: `/v1/auth/*`, `/v1/users*`, `/v1/roles`, `/v1/permissions` (protected routes require valid EdDSA JWT; gateway verifies signature/claims including `sid`/`nbf`).
+- Identity routes: `/v1/auth/*`, `/v1/users*`, `/v1/roles`, `/v1/permissions` (protected routes require a valid EdDSA JWT with the configured key ID when set, issuer, audience, and required identity/time claims).
+- Identity and gateway allow 30 seconds of clock skew.
 - `/identity/ready` rewrites to identity `/v1/ready`.
 - Upstream responses are passed through.
 - Upstream failure/timeout returns `502 {"error":"upstream unavailable"}`.
