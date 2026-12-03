@@ -29,5 +29,7 @@ Required: `PORT`, `CATALOG_SERVICE_URL`, `IDENTITY_SERVICE_URL`, `CART_SERVICE_U
   `X-Restaurant-Id`. All of them are deleted before verification.
 - `/restaurant/orders*` proxies to order; order enforces permission names and
   the restaurant scope.
+- `/pay-options` proxies to order (the order service asks payment for the
+  available provider accounts).
 - Upstream responses are passed through.
 - Upstream failure/timeout returns `502 {"error":"upstream unavailable"}`.

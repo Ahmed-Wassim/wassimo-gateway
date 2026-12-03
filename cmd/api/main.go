@@ -55,6 +55,7 @@ func main() {
 	mux.HandleFunc("/categories/", h.Proxy)
 	mux.HandleFunc("/items/", h.Proxy)
 	mux.HandleFunc("/rates", h.ProxyOrder)
+	mux.Handle("/pay-options", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 
 	mux.HandleFunc("/v1/auth/register", h.ProxyIdentity)
 	mux.HandleFunc("/v1/auth/login", h.ProxyIdentity)
