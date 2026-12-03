@@ -73,16 +73,17 @@ func VerifySignature(pub ed25519.PublicKey, signingInput string, signature []byt
 }
 
 type Claims struct {
-	Sub         string   `json:"sub"`
-	Sid         string   `json:"sid"`
-	Jti         string   `json:"jti"`
-	Iat         int64    `json:"iat"`
-	Nbf         int64    `json:"nbf"`
-	Device      string   `json:"device"`
-	Roles       []string `json:"roles"`
-	Permissions []string `json:"permissions"`
-	Exp         int64    `json:"exp"`
-	Iss         string   `json:"iss"`
+	Sub          string   `json:"sub"`
+	Sid          string   `json:"sid"`
+	Jti          string   `json:"jti"`
+	Iat          int64    `json:"iat"`
+	Nbf          int64    `json:"nbf"`
+	Device       string   `json:"device"`
+	Roles        []string `json:"roles"`
+	Permissions  []string `json:"permissions"`
+	RestaurantID int64    `json:"restaurant_id"`
+	Exp          int64    `json:"exp"`
+	Iss          string   `json:"iss"`
 }
 
 func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {

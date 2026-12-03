@@ -54,7 +54,7 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 		req.Header.Set("Accept", accept)
 	}
 	if forwardUser {
-		for _, k := range []string{"X-User-Id", "X-User-Roles", "X-User-Permissions"} {
+		for _, k := range []string{"X-User-Id", "X-User-Roles", "X-User-Permissions", "X-Restaurant-Id"} {
 			if v := r.Header.Get(k); v != "" {
 				req.Header.Set(k, v)
 			}

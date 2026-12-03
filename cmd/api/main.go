@@ -78,6 +78,12 @@ func main() {
 	mux.Handle("/orders", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 	mux.Handle("/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 
+	// Restaurant workflow (Slice 5). The order service checks the
+	// orders.accept/reject/prepare/ready permissions and scopes every read and
+	// write to X-Restaurant-Id, which only RequireAuth can set.
+	mux.Handle("/restaurant/orders", requireAuth(http.HandlerFunc(h.ProxyOrder)))
+	mux.Handle("/restaurant/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
+
 	mux.HandleFunc("/identity/ready", func(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path = "/v1/ready"
 		h.ProxyIdentity(w, r)

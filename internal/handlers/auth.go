@@ -3,6 +3,7 @@ package handlers
 import (
 	"crypto/ed25519"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/ahmed-wassim/wassimo-gateway/internal/jwt"
@@ -14,6 +15,7 @@ func RequireAuth(pub ed25519.PublicKey, vcfg jwt.VerifierConfig) func(http.Handl
 			r.Header.Del("X-User-Id")
 			r.Header.Del("X-User-Roles")
 			r.Header.Del("X-User-Permissions")
+			r.Header.Del("X-Restaurant-Id")
 
 			token, err := jwt.Bearer(r.Header.Get("Authorization"))
 			if err != nil {
@@ -28,6 +30,9 @@ func RequireAuth(pub ed25519.PublicKey, vcfg jwt.VerifierConfig) func(http.Handl
 			r.Header.Set("X-User-Id", claims.Sub)
 			r.Header.Set("X-User-Roles", strings.Join(claims.Roles, ","))
 			r.Header.Set("X-User-Permissions", strings.Join(claims.Permissions, ","))
+			if claims.RestaurantID > 0 {
+				r.Header.Set("X-Restaurant-Id", strconv.FormatInt(claims.RestaurantID, 10))
+			}
 
 			next.ServeHTTP(w, r)
 		})
