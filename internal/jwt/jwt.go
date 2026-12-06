@@ -93,8 +93,18 @@ func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
 		return c, fmt.Errorf("decode payload: %w", err)
 	}
 	var wire struct {
-		Claims
-		Aud any `json:"aud"`
+		Sub          string   `json:"sub"`
+		Sid          string   `json:"sid"`
+		Jti          string   `json:"jti"`
+		Iat          float64  `json:"iat"`
+		Nbf          float64  `json:"nbf"`
+		Exp          float64  `json:"exp"`
+		Device       string   `json:"device"`
+		Roles        []string `json:"roles"`
+		Permissions  []string `json:"permissions"`
+		RestaurantID int64    `json:"restaurant_id"`
+		Iss          string   `json:"iss"`
+		Aud          any      `json:"aud"`
 	}
 	if err := json.Unmarshal(raw, &wire); err != nil {
 		return c, fmt.Errorf("parse payload: %w", err)
@@ -104,10 +114,10 @@ func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
 	}
 	now := time.Now()
 	validAt := now.Add(cfg.Leeway).Unix()
-	if validAt < wire.Iat || validAt < wire.Nbf {
+	if validAt < int64(wire.Iat) || validAt < int64(wire.Nbf) {
 		return c, fmt.Errorf("token is not yet valid")
 	}
-	if now.Add(-cfg.Leeway).Unix() >= wire.Exp {
+	if now.Add(-cfg.Leeway).Unix() >= int64(wire.Exp) {
 		return c, fmt.Errorf("token expired")
 	}
 	if wire.Iss != cfg.Issuer {
@@ -128,7 +138,18 @@ func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
 	if !audOK {
 		return c, fmt.Errorf("wrong audience")
 	}
-	return wire.Claims, nil
+	c.Sub = wire.Sub
+	c.Sid = wire.Sid
+	c.Jti = wire.Jti
+	c.Iat = int64(wire.Iat)
+	c.Nbf = int64(wire.Nbf)
+	c.Device = wire.Device
+	c.Roles = wire.Roles
+	c.Permissions = wire.Permissions
+	c.RestaurantID = wire.RestaurantID
+	c.Exp = int64(wire.Exp)
+	c.Iss = wire.Iss
+	return c, nil
 }
 
 type VerifierConfig struct {
