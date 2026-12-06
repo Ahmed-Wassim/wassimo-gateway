@@ -26,6 +26,7 @@ func main() {
 		IdentityBase: cfg.IDENTITY_SERVICE_URL,
 		CartBase:     cfg.CART_SERVICE_URL,
 		OrderBase:    cfg.ORDER_SERVICE_URL,
+		DeliveryBase: cfg.DELIVERY_SERVICE_URL,
 		Client:       client,
 	}
 
@@ -79,19 +80,19 @@ func main() {
 	mux.Handle("/orders", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 	mux.Handle("/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 
-	// Restaurant workflow (Slice 5). The order service checks the
-	// orders.accept/reject/prepare/ready permissions and scopes every read and
-	// write to X-Restaurant-Id, which only RequireAuth can set.
 	mux.Handle("/restaurant/orders", requireAuth(http.HandlerFunc(h.ProxyOrder)))
 	mux.Handle("/restaurant/orders/", requireAuth(http.HandlerFunc(h.ProxyOrder)))
+
+	mux.Handle("/deliveries", requireAuth(http.HandlerFunc(h.ProxyDelivery)))
+	mux.Handle("/deliveries/", requireAuth(http.HandlerFunc(h.ProxyDelivery)))
 
 	mux.HandleFunc("/identity/ready", func(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path = "/v1/ready"
 		h.ProxyIdentity(w, r)
 	})
 
-	log.Printf("gateway listening on :%s  catalog=%s  identity=%s  cart=%s  order=%s",
-		cfg.PORT, cfg.CATALOG_SERVICE_URL, cfg.IDENTITY_SERVICE_URL, cfg.CART_SERVICE_URL, cfg.ORDER_SERVICE_URL)
+	log.Printf("gateway listening on :%s  catalog=%s  identity=%s  cart=%s  order=%s  delivery=%s",
+		cfg.PORT, cfg.CATALOG_SERVICE_URL, cfg.IDENTITY_SERVICE_URL, cfg.CART_SERVICE_URL, cfg.ORDER_SERVICE_URL, cfg.DELIVERY_SERVICE_URL)
 
 	if err := http.ListenAndServe(":"+cfg.PORT, requestID(mux)); err != nil {
 		log.Fatal("server is down ", err)

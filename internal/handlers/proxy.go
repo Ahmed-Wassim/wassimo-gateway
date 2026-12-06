@@ -12,6 +12,7 @@ type Handler struct {
 	IdentityBase string
 	CartBase     string
 	OrderBase    string
+	DeliveryBase string
 	Client       *http.Client
 }
 
@@ -29,6 +30,10 @@ func (h *Handler) ProxyCart(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) ProxyOrder(w http.ResponseWriter, r *http.Request) {
 	h.proxyTo(w, r, h.OrderBase, true)
+}
+
+func (h *Handler) ProxyDelivery(w http.ResponseWriter, r *http.Request) {
+	h.proxyTo(w, r, h.DeliveryBase, true)
 }
 
 func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, forwardUser bool) {
