@@ -14,6 +14,7 @@ services:
       - IDENTITY_SERVICE_URL=http://identity:8000
       - CART_SERVICE_URL=http://cart:8080
       - ORDER_SERVICE_URL=http://order:8080
+      - DELIVERY_SERVICE_URL=http://delivery:8080
     networks:
       - wassimo-network
 
@@ -32,6 +33,7 @@ services:
       - IDENTITY_SERVICE_URL=http://identity:8000
       - CART_SERVICE_URL=http://cart:8080
       - ORDER_SERVICE_URL=http://order:8080
+      - DELIVERY_SERVICE_URL=http://delivery:8080
     networks:
       - wassimo-network
 
