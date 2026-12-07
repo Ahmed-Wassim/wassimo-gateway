@@ -9,17 +9,18 @@ import (
 )
 
 type Config struct {
-	PORT                 string
-	CATALOG_SERVICE_URL  string
-	IDENTITY_SERVICE_URL string
-	CART_SERVICE_URL     string
-	ORDER_SERVICE_URL    string
-	DELIVERY_SERVICE_URL string
-	ENV                  string
-	JWT_PUBLIC_KEY       string
-	JWT_ISSUER           string
-	JWT_AUDIENCE         string
-	JWT_KID              string
+	PORT                    string
+	CATALOG_SERVICE_URL     string
+	IDENTITY_SERVICE_URL    string
+	CART_SERVICE_URL        string
+	ORDER_SERVICE_URL       string
+	DELIVERY_SERVICE_URL    string
+	NOTIFICATION_SERVICE_URL string
+	ENV                     string
+	JWT_PUBLIC_KEY          string
+	JWT_ISSUER              string
+	JWT_AUDIENCE            string
+	JWT_KID                 string
 }
 
 func Load() (*Config, error) {
@@ -32,8 +33,9 @@ func Load() (*Config, error) {
 		IDENTITY_SERVICE_URL: getEnv("IDENTITY_SERVICE_URL", ""),
 		CART_SERVICE_URL:     getEnv("CART_SERVICE_URL", ""),
 		ORDER_SERVICE_URL:    getEnv("ORDER_SERVICE_URL", ""),
-		DELIVERY_SERVICE_URL: getEnv("DELIVERY_SERVICE_URL", ""),
-		ENV:                  getEnv("ENV", "development"),
+		DELIVERY_SERVICE_URL:    getEnv("DELIVERY_SERVICE_URL", ""),
+		NOTIFICATION_SERVICE_URL: getEnv("NOTIFICATION_SERVICE_URL", ""),
+		ENV:                     getEnv("ENV", "development"),
 		JWT_PUBLIC_KEY:       getEnv("JWT_PUBLIC_KEY", ""),
 		JWT_ISSUER:           getEnv("JWT_ISSUER", ""),
 		JWT_AUDIENCE:         getEnv("JWT_AUDIENCE", ""),
@@ -54,6 +56,9 @@ func Load() (*Config, error) {
 	}
 	if cfg.DELIVERY_SERVICE_URL == "" {
 		return nil, fmt.Errorf("DELIVERY_SERVICE_URL is required")
+	}
+	if cfg.NOTIFICATION_SERVICE_URL == "" {
+		return nil, fmt.Errorf("NOTIFICATION_SERVICE_URL is required")
 	}
 	if cfg.JWT_PUBLIC_KEY == "" {
 		return nil, fmt.Errorf("JWT_PUBLIC_KEY is required")

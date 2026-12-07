@@ -8,12 +8,13 @@ import (
 )
 
 type Handler struct {
-	CatalogBase  string
-	IdentityBase string
-	CartBase     string
-	OrderBase    string
-	DeliveryBase string
-	Client       *http.Client
+	CatalogBase      string
+	IdentityBase     string
+	CartBase         string
+	OrderBase        string
+	DeliveryBase     string
+	NotificationBase string
+	Client           *http.Client
 }
 
 func (h *Handler) Proxy(w http.ResponseWriter, r *http.Request) {
@@ -34,6 +35,10 @@ func (h *Handler) ProxyOrder(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) ProxyDelivery(w http.ResponseWriter, r *http.Request) {
 	h.proxyTo(w, r, h.DeliveryBase, true)
+}
+
+func (h *Handler) ProxyNotification(w http.ResponseWriter, r *http.Request) {
+	h.proxyTo(w, r, h.NotificationBase, true)
 }
 
 func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, forwardUser bool) {
