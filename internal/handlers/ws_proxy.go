@@ -17,7 +17,17 @@ func NewWSNotificationProxy(notificationBase string, pub ed25519.PublicKey, vcfg
 	if err != nil {
 		return nil, err
 	}
-	proxy := httputil.NewSingleHostReverseProxy(target)
+	forwardedHeaders := []string{"X-User-Id", "X-User-Roles", "X-User-Permissions", "X-Restaurant-Id", "X-Request-ID"}
+	proxy := &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(target)
+			for _, key := range forwardedHeaders {
+				if value := pr.In.Header.Get(key); value != "" {
+					pr.Out.Header.Set(key, value)
+				}
+			}
+		},
+	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Header.Del("X-User-Id")
