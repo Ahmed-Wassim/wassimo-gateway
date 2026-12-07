@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ahmed-wassim/wassimo-gateway/internal/helpers"
 	"github.com/ahmed-wassim/wassimo-gateway/internal/jwt"
 )
 
@@ -34,6 +35,9 @@ func NewWSNotificationProxy(notificationBase string, pub ed25519.PublicKey, vcfg
 		r.Header.Set("X-User-Id", claims.Sub)
 		r.Header.Set("X-User-Roles", strings.Join(claims.Roles, ","))
 		r.Header.Set("X-User-Permissions", strings.Join(claims.Permissions, ","))
+		if id := helpers.FromContext(r.Context()); id != "" {
+			r.Header.Set("X-Request-ID", id)
+		}
 		if claims.RestaurantID > 0 {
 			r.Header.Set("X-Restaurant-Id", strconv.FormatInt(claims.RestaurantID, 10))
 		}
