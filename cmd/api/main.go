@@ -92,6 +92,18 @@ func main() {
 	mux.Handle("/restaurant/notifications", requireAuth(http.HandlerFunc(h.ProxyNotification)))
 	mux.Handle("/restaurant/notifications/", requireAuth(http.HandlerFunc(h.ProxyNotification)))
 
+	wsProxy, err := handlers.NewWSNotificationProxy(cfg.NOTIFICATION_SERVICE_URL, pub, jwt.VerifierConfig{
+		Issuer:   cfg.JWT_ISSUER,
+		Audience: strings.Split(cfg.JWT_AUDIENCE, ","),
+		Kid:      cfg.JWT_KID,
+		Leeway:   30 * time.Second,
+	})
+	if err != nil {
+		log.Fatalf("ws proxy: %v", err)
+	}
+	mux.Handle("/ws/notifications", wsProxy)
+	mux.Handle("/ws/restaurant/notifications", wsProxy)
+
 	mux.HandleFunc("/identity/ready", func(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path = "/v1/ready"
 		h.ProxyIdentity(w, r)
