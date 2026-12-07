@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"io"
+	"log"
 	"net/http"
 
 	"github.com/ahmed-wassim/wassimo-gateway/internal/helpers"
@@ -86,5 +87,7 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 		w.Header().Set("Content-Type", ct)
 	}
 	w.WriteHeader(resp.StatusCode)
-	io.Copy(w, resp.Body)
+	if _, err := io.Copy(w, resp.Body); err != nil {
+		log.Printf("proxy response copy: %v", err)
+	}
 }

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -9,37 +10,39 @@ import (
 )
 
 type Config struct {
-	PORT                    string
-	CATALOG_SERVICE_URL     string
-	IDENTITY_SERVICE_URL    string
-	CART_SERVICE_URL        string
-	ORDER_SERVICE_URL       string
-	DELIVERY_SERVICE_URL    string
+	PORT                     string
+	CATALOG_SERVICE_URL      string
+	IDENTITY_SERVICE_URL     string
+	CART_SERVICE_URL         string
+	ORDER_SERVICE_URL        string
+	DELIVERY_SERVICE_URL     string
 	NOTIFICATION_SERVICE_URL string
-	ENV                     string
-	JWT_PUBLIC_KEY          string
-	JWT_ISSUER              string
-	JWT_AUDIENCE            string
-	JWT_KID                 string
+	ENV                      string
+	JWT_PUBLIC_KEY           string
+	JWT_ISSUER               string
+	JWT_AUDIENCE             string
+	JWT_KID                  string
 }
 
 func Load() (*Config, error) {
 	if os.Getenv("ENV") != "prod" {
-		_ = godotenv.Load()
+		if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, err
+		}
 	}
 	cfg := &Config{
-		PORT:                 getEnv("PORT", "8080"),
-		CATALOG_SERVICE_URL:  getEnv("CATALOG_SERVICE_URL", ""),
-		IDENTITY_SERVICE_URL: getEnv("IDENTITY_SERVICE_URL", ""),
-		CART_SERVICE_URL:     getEnv("CART_SERVICE_URL", ""),
-		ORDER_SERVICE_URL:    getEnv("ORDER_SERVICE_URL", ""),
-		DELIVERY_SERVICE_URL:    getEnv("DELIVERY_SERVICE_URL", ""),
+		PORT:                     getEnv("PORT", "8080"),
+		CATALOG_SERVICE_URL:      getEnv("CATALOG_SERVICE_URL", ""),
+		IDENTITY_SERVICE_URL:     getEnv("IDENTITY_SERVICE_URL", ""),
+		CART_SERVICE_URL:         getEnv("CART_SERVICE_URL", ""),
+		ORDER_SERVICE_URL:        getEnv("ORDER_SERVICE_URL", ""),
+		DELIVERY_SERVICE_URL:     getEnv("DELIVERY_SERVICE_URL", ""),
 		NOTIFICATION_SERVICE_URL: getEnv("NOTIFICATION_SERVICE_URL", ""),
-		ENV:                     getEnv("ENV", "development"),
-		JWT_PUBLIC_KEY:       getEnv("JWT_PUBLIC_KEY", ""),
-		JWT_ISSUER:           getEnv("JWT_ISSUER", ""),
-		JWT_AUDIENCE:         getEnv("JWT_AUDIENCE", ""),
-		JWT_KID:              getEnv("JWT_KID", ""),
+		ENV:                      getEnv("ENV", "development"),
+		JWT_PUBLIC_KEY:           getEnv("JWT_PUBLIC_KEY", ""),
+		JWT_ISSUER:               getEnv("JWT_ISSUER", ""),
+		JWT_AUDIENCE:             getEnv("JWT_AUDIENCE", ""),
+		JWT_KID:                  getEnv("JWT_KID", ""),
 	}
 
 	if cfg.CATALOG_SERVICE_URL == "" {
