@@ -18,6 +18,13 @@ type Handler struct {
 	Client           *http.Client
 }
 
+var userHeaders = [...]string{
+	"X-User-Id",
+	"X-User-Roles",
+	"X-User-Permissions",
+	"X-Restaurant-Id",
+}
+
 func (h *Handler) Proxy(w http.ResponseWriter, r *http.Request) {
 	h.proxyTo(w, r, h.CatalogBase, false)
 }
@@ -54,8 +61,8 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 		return
 	}
 
-	if ct := r.Header.Get("Content-Type"); ct != "" {
-		req.Header.Set("Content-Type", ct)
+	if contentType := r.Header.Get("Content-Type"); contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	if auth := r.Header.Get("Authorization"); auth != "" {
 		req.Header.Set("Authorization", auth)
@@ -65,9 +72,9 @@ func (h *Handler) proxyTo(w http.ResponseWriter, r *http.Request, base string, f
 		req.Header.Set("Accept", accept)
 	}
 	if forwardUser {
-		for _, k := range []string{"X-User-Id", "X-User-Roles", "X-User-Permissions", "X-Restaurant-Id"} {
-			if v := r.Header.Get(k); v != "" {
-				req.Header.Set(k, v)
+		for _, key := range userHeaders {
+			if value := r.Header.Get(key); value != "" {
+				req.Header.Set(key, value)
 			}
 		}
 	}
