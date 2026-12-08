@@ -7,9 +7,8 @@ import (
 
 	"github.com/ahmed-wassim/wassimo-gateway/internal/config"
 	"github.com/ahmed-wassim/wassimo-gateway/internal/handlers"
-	"github.com/ahmed-wassim/wassimo-gateway/internal/helpers"
 	"github.com/ahmed-wassim/wassimo-gateway/internal/jwt"
-	"github.com/google/uuid"
+	gatewaymiddleware "github.com/ahmed-wassim/wassimo-gateway/internal/middleware"
 )
 
 func main() {
@@ -111,18 +110,7 @@ func main() {
 	log.Printf("gateway listening on :%s  catalog=%s  identity=%s  cart=%s  order=%s  delivery=%s  notification=%s",
 		cfg.PORT, cfg.CATALOG_SERVICE_URL, cfg.IDENTITY_SERVICE_URL, cfg.CART_SERVICE_URL, cfg.ORDER_SERVICE_URL, cfg.DELIVERY_SERVICE_URL, cfg.NOTIFICATION_SERVICE_URL)
 
-	if err := http.ListenAndServe(":"+cfg.PORT, requestID(mux)); err != nil {
+	if err := http.ListenAndServe(":"+cfg.PORT, gatewaymiddleware.RequestID(mux)); err != nil {
 		log.Fatal("server is down ", err)
 	}
-}
-
-func requestID(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id := r.Header.Get("X-Request-ID")
-		if id == "" {
-			id = uuid.NewString()
-		}
-		w.Header().Set("X-Request-ID", id)
-		next.ServeHTTP(w, r.WithContext(helpers.WithID(r.Context(), id)))
-	})
 }
