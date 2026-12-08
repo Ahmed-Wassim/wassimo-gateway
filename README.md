@@ -16,7 +16,7 @@ go run ./cmd/api
 
 Copy `.env.example` to `.env`.
 
-Required: `PORT`, `CATALOG_SERVICE_URL`, `IDENTITY_SERVICE_URL`, `CART_SERVICE_URL`, `ORDER_SERVICE_URL`, `JWT_PUBLIC_KEY`, `JWT_ISSUER`, `JWT_AUDIENCE`. Optional: `JWT_KID`.
+Required: `CATALOG_SERVICE_URL`, `IDENTITY_SERVICE_URL`, `CART_SERVICE_URL`, `ORDER_SERVICE_URL`, `DELIVERY_SERVICE_URL`, `NOTIFICATION_SERVICE_URL`, `JWT_PUBLIC_KEY`, `JWT_ISSUER`, and one `JWT_AUDIENCE` value (normally `wassimo-gateway`). Optional: `PORT` (default `8080`) and `JWT_KID`.
 
 ## Behavior
 

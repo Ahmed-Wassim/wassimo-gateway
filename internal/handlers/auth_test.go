@@ -15,7 +15,7 @@ import (
 func testVerifierConfig() jwt.VerifierConfig {
 	return jwt.VerifierConfig{
 		Issuer:   "wassimo-identity",
-		Audience: []string{"wassimo-api"},
+		Audience: "wassimo-api",
 		Kid:      "test-key",
 		Leeway:   30 * time.Second,
 	}

@@ -5,7 +5,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -126,10 +125,10 @@ func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
 	audOK := false
 	switch a := wire.Aud.(type) {
 	case string:
-		audOK = slices.Contains(cfg.Audience, a)
+		audOK = a == cfg.Audience
 	case []any:
 		for _, v := range a {
-			if s, ok := v.(string); ok && slices.Contains(cfg.Audience, s) {
+			if s, ok := v.(string); ok && s == cfg.Audience {
 				audOK = true
 				break
 			}
@@ -154,7 +153,7 @@ func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
 
 type VerifierConfig struct {
 	Issuer   string
-	Audience []string
+	Audience string
 	Kid      string
 	Leeway   time.Duration
 }

@@ -3,7 +3,6 @@ package main
 import (
 	"log"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/ahmed-wassim/wassimo-gateway/internal/config"
@@ -38,7 +37,7 @@ func main() {
 
 	requireAuth := handlers.RequireAuth(pub, jwt.VerifierConfig{
 		Issuer:   cfg.JWT_ISSUER,
-		Audience: strings.Split(cfg.JWT_AUDIENCE, ","),
+		Audience: cfg.JWT_AUDIENCE,
 		Kid:      cfg.JWT_KID,
 		Leeway:   30 * time.Second,
 	})
@@ -94,7 +93,7 @@ func main() {
 
 	wsProxy, err := handlers.NewWSNotificationProxy(cfg.NOTIFICATION_SERVICE_URL, pub, jwt.VerifierConfig{
 		Issuer:   cfg.JWT_ISSUER,
-		Audience: strings.Split(cfg.JWT_AUDIENCE, ","),
+		Audience: cfg.JWT_AUDIENCE,
 		Kid:      cfg.JWT_KID,
 		Leeway:   30 * time.Second,
 	})
