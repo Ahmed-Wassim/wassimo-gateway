@@ -85,70 +85,96 @@ type Claims struct {
 	Iss          string   `json:"iss"`
 }
 
+type tokenClaims struct {
+	Sub          string   `json:"sub"`
+	Sid          string   `json:"sid"`
+	Jti          string   `json:"jti"`
+	Iat          float64  `json:"iat"`
+	Nbf          float64  `json:"nbf"`
+	Exp          float64  `json:"exp"`
+	Device       string   `json:"device"`
+	Roles        []string `json:"roles"`
+	Permissions  []string `json:"permissions"`
+	RestaurantID int64    `json:"restaurant_id"`
+	Iss          string   `json:"iss"`
+	Aud          any      `json:"aud"`
+}
+
 func DecodeClaims(payloadB64 string, cfg VerifierConfig) (Claims, error) {
-	var c Claims
+	wire, err := decodeClaimsPayload(payloadB64)
+	if err != nil {
+		return Claims{}, err
+	}
+	if err := wire.validate(cfg); err != nil {
+		return Claims{}, err
+	}
+	return wire.toClaims(), nil
+}
+
+func decodeClaimsPayload(payloadB64 string) (tokenClaims, error) {
+	var wire tokenClaims
 	raw, err := base64.RawURLEncoding.DecodeString(payloadB64)
 	if err != nil {
-		return c, fmt.Errorf("decode payload: %w", err)
-	}
-	var wire struct {
-		Sub          string   `json:"sub"`
-		Sid          string   `json:"sid"`
-		Jti          string   `json:"jti"`
-		Iat          float64  `json:"iat"`
-		Nbf          float64  `json:"nbf"`
-		Exp          float64  `json:"exp"`
-		Device       string   `json:"device"`
-		Roles        []string `json:"roles"`
-		Permissions  []string `json:"permissions"`
-		RestaurantID int64    `json:"restaurant_id"`
-		Iss          string   `json:"iss"`
-		Aud          any      `json:"aud"`
+		return wire, fmt.Errorf("decode payload: %w", err)
 	}
 	if err := json.Unmarshal(raw, &wire); err != nil {
-		return c, fmt.Errorf("parse payload: %w", err)
+		return wire, fmt.Errorf("parse payload: %w", err)
 	}
+	return wire, nil
+}
+
+func (wire tokenClaims) validate(cfg VerifierConfig) error {
 	if wire.Sub == "" || !isPositiveUserID(wire.Sub) || wire.Sid == "" || wire.Jti == "" || wire.Iat <= 0 || wire.Nbf <= 0 || wire.Exp <= 0 {
-		return c, fmt.Errorf("missing or invalid required claims")
+		return fmt.Errorf("missing or invalid required claims")
+	}
+	if wire.Device == "" || wire.Roles == nil || wire.Permissions == nil {
+		return fmt.Errorf("missing or invalid required claims")
 	}
 	now := time.Now()
 	validAt := now.Add(cfg.Leeway).Unix()
 	if validAt < int64(wire.Iat) || validAt < int64(wire.Nbf) {
-		return c, fmt.Errorf("token is not yet valid")
+		return fmt.Errorf("token is not yet valid")
 	}
 	if now.Add(-cfg.Leeway).Unix() >= int64(wire.Exp) {
-		return c, fmt.Errorf("token expired")
+		return fmt.Errorf("token expired")
 	}
 	if wire.Iss != cfg.Issuer {
-		return c, fmt.Errorf("wrong issuer")
+		return fmt.Errorf("wrong issuer")
 	}
-	audOK := false
-	switch a := wire.Aud.(type) {
+	if !wire.hasAudience(cfg.Audience) {
+		return fmt.Errorf("wrong audience")
+	}
+	return nil
+}
+
+func (wire tokenClaims) hasAudience(expected string) bool {
+	switch audience := wire.Aud.(type) {
 	case string:
-		audOK = a == cfg.Audience
+		return audience == expected
 	case []any:
-		for _, v := range a {
-			if s, ok := v.(string); ok && s == cfg.Audience {
-				audOK = true
-				break
+		for _, value := range audience {
+			if candidate, ok := value.(string); ok && candidate == expected {
+				return true
 			}
 		}
 	}
-	if !audOK {
-		return c, fmt.Errorf("wrong audience")
+	return false
+}
+
+func (wire tokenClaims) toClaims() Claims {
+	return Claims{
+		Sub:          wire.Sub,
+		Sid:          wire.Sid,
+		Jti:          wire.Jti,
+		Iat:          int64(wire.Iat),
+		Nbf:          int64(wire.Nbf),
+		Device:       wire.Device,
+		Roles:        wire.Roles,
+		Permissions:  wire.Permissions,
+		RestaurantID: wire.RestaurantID,
+		Exp:          int64(wire.Exp),
+		Iss:          wire.Iss,
 	}
-	c.Sub = wire.Sub
-	c.Sid = wire.Sid
-	c.Jti = wire.Jti
-	c.Iat = int64(wire.Iat)
-	c.Nbf = int64(wire.Nbf)
-	c.Device = wire.Device
-	c.Roles = wire.Roles
-	c.Permissions = wire.Permissions
-	c.RestaurantID = wire.RestaurantID
-	c.Exp = int64(wire.Exp)
-	c.Iss = wire.Iss
-	return c, nil
 }
 
 type VerifierConfig struct {
