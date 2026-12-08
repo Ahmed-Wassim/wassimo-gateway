@@ -80,6 +80,6 @@ curl http://localhost:9051/identity/ready
 
 ## Documentation
 
-- [docs/gateway-flow.md](docs/gateway-flow.md) — Full service walkthrough, `Before -> Code -> After` user auth cycle, JWT claim table, and known gaps.
+- [docs/gateway-flow.md](docs/gateway-flow.md) — Full service walkthrough, `Input -> Code -> Output` user auth cycle, JWT claim table, and known gaps.
 - [docs/auth-cycle.md](docs/auth-cycle.md) — Architecture rationale, alternatives considered, troubleshooting checklist, and FAQ.
 - [docs/contract.md](docs/contract.md) — Route list, token claims, and error contract.
