@@ -64,7 +64,7 @@ curl http://localhost:9051/identity/ready
 | Health / Ready | `/health`, `/identity/ready` | Public | Local / Identity (`/v1/ready`) |
 | Catalog | `/restaurants*`, `/branches/*`, `/categories/*`, `/items/*` | Public | Catalog |
 | Auth (Public) | `/v1/auth/register`, `/v1/auth/login`, `/v1/auth/refresh` | Public | Identity |
-| Auth & RBAC | `/v1/auth/me`, `/v1/auth/logout*`, `/v1/auth/tokens*`, `/v1/auth/password/change`, `/v1/users*`, `/v1/roles`, `/v1/permissions` | JWT | Identity |
+| Auth & RBAC | `/v1/auth/me`, `/v1/auth/logout*`, `/v1/auth/tokens*`, `/v1/auth/password/change`, `/v1/users*`, `/v1/roles*`, `/v1/permissions*` | JWT | Identity |
 | Cart | `/cart*` | JWT (`X-User-*`) | Cart |
 | Orders & Payments | `/orders*`, `/restaurant/orders*`, `/pay-options` *(plus public `/rates`)* | JWT (`X-User-*`) | Order |
 | Delivery | `/deliveries*` | JWT (`X-User-*`) | Delivery |

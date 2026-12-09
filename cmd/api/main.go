@@ -71,7 +71,9 @@ func main() {
 	mux.Handle("/v1/users", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/v1/users/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/v1/roles", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/roles/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 	mux.Handle("/v1/permissions", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
+	mux.Handle("/v1/permissions/", requireAuth(http.HandlerFunc(h.ProxyIdentity)))
 
 	mux.Handle("/cart", requireAuth(http.HandlerFunc(h.ProxyCart)))
 	mux.Handle("/cart/", requireAuth(http.HandlerFunc(h.ProxyCart)))
